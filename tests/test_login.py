@@ -2,21 +2,26 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 # 1. Abrir el navegador
 driver = webdriver.Chrome(service=Service(ChromeDriverManager().install())) 
 
-# Caso 0
 # 2. Ir a la URL https://the-internet.herokuapp.com/login
-driver.get("https://the-internet.herokuapp.com/login")  
+driver.get("https://the-internet.herokuapp.com/login")
 
-# 3. Realizar las acciones
-driver.find_element(By.ID, "username").send_keys("tomsmith")
-driver.find_element(By.ID, "password").send_keys("SuperSecretPassword!")
+wait = WebDriverWait(driver, 10)
+username = wait.until(EC.element_to_be_clickable((By.ID, "username")))
+username.send_keys("tomsmith")
+
+password = wait.until(EC.element_to_be_clickable((By.ID, "password")))
+password.send_keys("SuperSecretPassword!")
+
 driver.find_element(By.CSS_SELECTOR, "button[type='submit']").click()
-# 4. Verificar
+
+wait.until(EC.url_contains("secure"))
 assert "secure" in driver.current_url
-driver.get("https://the-internet.herokuapp.com/secure")
 
 # Caso 1: Sad Path
 driver.get("https://the-internet.herokuapp.com/login")
